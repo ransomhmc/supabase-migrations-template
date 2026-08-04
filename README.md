@@ -5,6 +5,16 @@
 你的每個作品各自有自己的 repo,但它們共用同一個 Supabase 資料庫。
 資料庫要怎麼改,全部集中在這裡決定。
 
+```
+你的專案資料夾/
+├── supabase-migrations/    ← 這個 repo,只管資料庫結構
+├── my-todo-app/            ← 作品一
+└── my-blog/                ← 作品二
+```
+
+**作品那一側請用 `supabase-app-template` 建立**,它已經內建對應的規範。
+兩個範本要搭配使用,只用其中一個會少掉一半的規矩。
+
 ---
 
 ## 為什麼需要這個
@@ -79,8 +89,9 @@ postgresql://postgres.abcdefg:你的密碼@aws-0-ap-northeast-1.pooler.supabase.
 
 agent 會照這個 repo 的規範,開一個 PR 給你。你檢查後按 merge,就完成了。
 
-接著把 `for-your-app/AGENTS.md` 複製到那個作品的 repo 根目錄,
-改掉裡面的 schema 名稱。這樣那個作品的 agent 就知道規矩了。
+作品那一側,用 `supabase-app-template` 建立一個新 repo,
+把裡面 `AGENTS.md` 最上面的作品名稱和 schema 名稱改成這個作品的。
+這樣那個作品的 agent 就知道規矩了。
 
 ---
 
@@ -138,7 +149,6 @@ agent 會照這個 repo 的規範,開一個 PR 給你。你檢查後按 merge,�
 | `.claude/skills` | 捷徑,指向上面那個資料夾 |
 | `supabase/migrations/` | 所有改動紀錄,按時間排序 |
 | `.github/workflows/migrations.yml` | 自動化流程的設定 |
-| `for-your-app/AGENTS.md` | 複製到各個作品 repo 的規範範本 |
 
 ---
 
@@ -147,7 +157,8 @@ agent 會照這個 repo 的規範,開一個 PR 給你。你檢查後按 merge,�
 **Q:agent 沒有照規範做怎麼辦?**
 
 先確認 `AGENTS.md` 在 repo 的根目錄,而不是子資料夾。
-如果是作品那邊出問題,確認你有把 `for-your-app/AGENTS.md` 複製過去。
+如果是作品那邊出問題,確認那個 repo 是用 `supabase-app-template` 建立的,
+而且它的 `AGENTS.md` 裡「migration repo 的位置」那一行指得到這個 repo。
 
 **Q:PR 上的檢查失敗了怎麼辦?**
 
