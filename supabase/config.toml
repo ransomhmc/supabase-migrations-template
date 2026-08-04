@@ -1,0 +1,9 @@
+# Supabase CLI 設定。
+#
+# 這裡只保留最低限度的內容。CI 是用連線字串直接操作資料庫,
+# 不依賴這個檔案的其他設定,所以不需要 supabase link,
+# 學員也不需要在自己電腦上安裝 Supabase CLI。
+#
+# project_id 只影響本機開發環境,不是遠端專案的識別碼。
+
+project_id = "classroom"

@@ -1,0 +1,81 @@
+name: Migrations
+
+# 資料庫改動由這個流程套用,任何人都不在本機直接改資料庫。
+#
+#   開 PR      → 只做檢查,不會動到資料庫
+#   Merge 進 main → 實際套用
+#
+# 「按下 Merge」就是你同意這次改動的動作。
+#
+# 需要設定一個 repository secret:
+#   DATABASE_URL  Supabase 的連線字串(Project Settings → Database → URI)
+#
+# 設定位置:Settings → Secrets and variables → Actions → New repository secret
+
+on:
+  pull_request:
+    paths:
+      - "supabase/migrations/**"
+  push:
+    branches: [main]
+    paths:
+      - "supabase/migrations/**"
+
+concurrency:
+  group: migrations
+  cancel-in-progress: false
+
+jobs:
+  # PR 階段:只檢查,不改資料庫
+  check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: 確認 DATABASE_URL 已設定
+        run: |
+          if [ -z "${{ secrets.DATABASE_URL }}" ]; then
+            echo "找不到 DATABASE_URL。" >&2
+            echo "請到 Settings → Secrets and variables → Actions 新增這個 secret。" >&2
+            echo "值是 Supabase 的連線字串,見 README 的「一次性設定」。" >&2
+            exit 1
+          fi
+
+      - name: 預演(列出將要套用的改動)
+        run: |
+          supabase db push --dry-run --db-url "${{ secrets.DATABASE_URL }}"
+
+  # 合併之後:實際套用
+  apply:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: 確認 DATABASE_URL 已設定
+        run: |
+          if [ -z "${{ secrets.DATABASE_URL }}" ]; then
+            echo "找不到 DATABASE_URL,見 README 的「一次性設定」。" >&2
+            exit 1
+          fi
+
+      - name: 套用前再預演一次
+        run: |
+          supabase db push --dry-run --db-url "${{ secrets.DATABASE_URL }}"
+
+      - name: 套用
+        run: |
+          supabase db push --db-url "${{ secrets.DATABASE_URL }}"
+
+      - name: 確認紀錄與資料庫一致
+        run: |
+          supabase migration list --db-url "${{ secrets.DATABASE_URL }}"

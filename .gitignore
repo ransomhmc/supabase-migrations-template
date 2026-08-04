@@ -1,0 +1,12 @@
+# Supabase CLI 的本機狀態,含連線資訊,絕對不要提交
+supabase/.temp/
+supabase/.branches/
+
+# 環境變數與金鑰
+.env
+.env.*
+!.env.example
+
+# OS
+.DS_Store
+Thumbs.db
